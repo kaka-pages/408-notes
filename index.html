@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>考研笔记 · 在线版</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0f1115; --card:#161a21; --card-h:#1c222b; --line:#262d38;
+    --ink:#e8edf4; --dim:#96a0ae; --brand:#5b9cff;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh; padding:28px 16px 48px;
+    background:radial-gradient(120% 60% at 50% 0%,#1a2130 0%,var(--bg) 60%) fixed;
+    color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{margin:8px 0 26px}
+  h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px;font-weight:650}
+  .sub{color:var(--dim);font-size:14px}
+  h2{margin:28px 0 12px;font-size:13px;font-weight:600;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
+  .list{display:grid;gap:10px}
+  a.card{
+    display:flex;align-items:center;gap:14px;text-decoration:none;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:15px 16px;color:inherit;
+    transition:background .15s,border-color .15s,transform .15s;
+  }
+  a.card:active{background:var(--card-h);border-color:#39455a;transform:scale(.995)}
+  @media (hover:hover){a.card:hover{background:var(--card-h);border-color:#39455a}}
+  .ico{
+    flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center;
+    background:#1e2836;color:var(--brand);font-size:15px;font-weight:700;
+  }
+  .meta{min-width:0;flex:1}
+  .t{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .d{font-size:13px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arrow{color:#4a5666;font-size:18px;flex:0 0 auto}
+  footer{margin-top:34px;color:#5f6a79;font-size:12px;text-align:center;line-height:1.9}
+  footer a{color:#6f7d90}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>考研笔记 · 在线版</h1>
+    <div class="sub">点开即读，手机 / 电脑都能用</div>
+  </header>
+
+  <h2>408 专业课</h2>
+  <div class="list">
+    <a class="card" href="408真题分类题库.html">
+      <div class="ico">题</div>
+      <div class="meta">
+        <div class="t">408 真题分类题库</div>
+        <div class="d">2009–2025 · 精校详解版</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="card" href="数据结构_全课程整合笔记_配图精炼版.html">
+      <div class="ico">数</div>
+      <div class="meta">
+        <div class="t">数据结构</div>
+        <div class="d">8 章讲义提炼 · 复杂度速查 · 易错点</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="card" href="计算机组成原理_全课程整合笔记_精修补全版.html">
+      <div class="ico">组</div>
+      <div class="meta">
+        <div class="t">计算机组成原理</div>
+        <div class="d">存储 · 指令 · CPU · 总线 · IO</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="card" href="操作系统_全课程整合笔记_分类索引版.html">
+      <div class="ico">操</div>
+      <div class="meta">
+        <div class="t">操作系统</div>
+        <div class="d">5 章 86 份讲义 · 公式与典型例题</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="card" href="计算机网络_全课程整合笔记_润色深化版.html">
+      <div class="ico">网</div>
+      <div class="meta">
+        <div class="t">计算机网络</div>
+        <div class="d">分层体系 · 协议对比 · 易错点自测</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+  </div>
+
+  <h2>政治</h2>
+  <div class="list">
+    <a class="card" href="27政治一页纸.html">
+      <div class="ico">政</div>
+      <div class="meta">
+        <div class="t">27 考研政治一页纸</div>
+        <div class="d">交互式复习笔记</div>
+      </div>
+      <div class="arrow">›</div>
+    </a>
+  </div>
+
+  <footer>
+    静态页面 · 由 GitHub Pages 托管<br>
+    <a href="https://github.com" rel="noopener">GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
