@@ -4084,7 +4084,7 @@
       }
     }
   
-    /* ========== 精讲图解版扩展样式：原理图卡片 & 重难点深挖 ========== */
+    /* ========== 精讲图解版扩展样式：原理图卡片、手机看图优化 & 重难点深挖 ========== */
     .diagram-card {
       padding: 20px 22px 18px;
       background: var(--paper);
@@ -4108,7 +4108,16 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px 10px;
+      min-width: 0;
+    }
+
+    .diagram-head-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-left: auto;
     }
 
     .diagram-badge {
@@ -4139,21 +4148,84 @@
       color: var(--muted);
     }
 
+    .diagram-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--line));
+      background: var(--paper-2);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .diagram-action-btn:hover {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    .diagram-action-btn.rotate-mobile-btn {
+      display: none;
+      color: var(--amber);
+      border-color: color-mix(in srgb, var(--amber) 40%, var(--line));
+      background: color-mix(in srgb, var(--amber-soft) 55%, var(--paper));
+    }
+
+    .diagram-action-btn.rotate-mobile-btn:hover {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+
     .diagram-stage {
+      position: relative;
       width: 100%;
       overflow-x: auto;
-      padding: 6px 2px 4px;
+      padding: 6px 4px 4px;
       border-radius: 12px;
       background: var(--paper-2);
       border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+      cursor: zoom-in;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .diagram-stage:hover {
+      border-color: color-mix(in srgb, var(--teal) 55%, var(--line));
     }
 
     .diagram-stage svg {
       display: block;
       width: 100%;
-      min-width: 680px;
       height: auto;
       margin: 0 auto;
+    }
+
+    .diagram-tap-hint {
+      display: none;
+      width: 100%;
+      text-align: left;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--blue-soft) 55%, var(--paper));
+      border: 1px solid color-mix(in srgb, var(--blue) 22%, var(--line));
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .diagram-tap-hint span:last-child {
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     .diagram-caption {
@@ -4248,6 +4320,7 @@
       line-height: 1.72;
       color: var(--ink);
       white-space: pre-wrap;
+      overflow-x: auto;
     }
 
     .deep-dive .takeaway {
@@ -4319,12 +4392,347 @@
       color: var(--teal);
     }
 
+    /* ========== 全屏交互看图器（手机竖/横旋转 + 双指缩放 + 单指拖动 + 左右切图） ========== */
+    body.lightbox-open {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
+    .diagram-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 320;
+      display: flex;
+      flex-direction: column;
+      background: color-mix(in srgb, var(--bg) 96%, rgba(0, 0, 0, 0.35));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .diagram-lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lb-topbar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      z-index: 2;
+    }
+
+    .lb-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lb-counter {
+      flex: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .lb-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lb-close {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper-2);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lb-close:hover {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .lb-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .lb-viewport:active {
+      cursor: grabbing;
+    }
+
+    .lb-canvas {
+      transform-origin: center center;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      background: var(--paper-2);
+    }
+
+    .lb-canvas svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lb-gesture-toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ink) 82%, transparent);
+      color: var(--paper);
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .lb-gesture-toast.is-visible {
+      opacity: 1;
+    }
+
+    .lb-caption-drawer {
+      flex: none;
+      max-height: 28vh;
+      overflow-y: auto;
+      padding: 10px 16px;
+      background: color-mix(in srgb, var(--teal-wash) 85%, var(--paper));
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.72;
+    }
+
+    .lb-caption-drawer[hidden] {
+      display: none;
+    }
+
+    .lb-caption-drawer strong {
+      color: var(--ink);
+    }
+
+    .lb-dock {
+      flex: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 10px max(12px, env(safe-area-inset-bottom));
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      z-index: 2;
+    }
+
+    .lb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper-2);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lb-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .lb-btn.is-active {
+      color: var(--paper);
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .lb-btn.lb-rotate-btn.is-active {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .lb-zoom-readout {
+      min-width: 48px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* ========== 手机端专门适配（彻底告别难受的窄框横滑！） ========== */
+    @media (max-width: 720px) {
+      .diagram-card {
+        padding: 13px 11px 13px;
+        border-radius: 15px;
+      }
+
+      .diagram-head {
+        gap: 8px;
+        margin-bottom: 10px;
+        padding-bottom: 9px;
+      }
+
+      .diagram-head h4 {
+        font-size: 14.5px;
+      }
+
+      .diagram-sub {
+        display: none;
+      }
+
+      .diagram-head-actions {
+        width: 100%;
+        justify-content: flex-start;
+        margin-left: 0;
+      }
+
+      .diagram-action-btn {
+        padding: 6px 12px;
+        font-size: 12.5px;
+      }
+
+      .diagram-action-btn.rotate-mobile-btn {
+        display: inline-flex;
+      }
+
+      .diagram-stage {
+        overflow-x: hidden;
+        padding: 3px;
+        border-radius: 10px;
+      }
+
+      .diagram-stage svg {
+        min-width: 0 !important;
+        width: 100%;
+        height: auto;
+      }
+
+      .diagram-tap-hint {
+        display: flex;
+      }
+
+      .diagram-caption {
+        margin-top: 10px;
+        padding: 9px 11px;
+        font-size: 13px;
+        line-height: 1.72;
+      }
+
+      .deep-dive {
+        padding: 15px 14px;
+        border-radius: 14px;
+      }
+
+      .deep-dive h4 {
+        font-size: 15px;
+      }
+
+      .deep-dive p,
+      .deep-dive ul,
+      .deep-dive ol {
+        font-size: 13.8px;
+      }
+
+      .deep-dive .proof-formula {
+        padding: 10px 11px;
+        font-size: 12px;
+      }
+
+      .diagram-index {
+        padding: 14px 13px;
+      }
+
+      .diagram-index-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .bit-bar {
+        flex-wrap: wrap;
+      }
+
+      .bit-seg {
+        min-width: 96px;
+      }
+
+      .lb-dock {
+        gap: 5px;
+        padding: 8px 8px max(10px, env(safe-area-inset-bottom));
+      }
+
+      .lb-btn {
+        min-height: 36px;
+        padding: 0 9px;
+        font-size: 12px;
+      }
+    }
+
     @media print {
       .diagram-card,
       .deep-dive,
       .diagram-index {
         break-inside: avoid;
         box-shadow: none;
+      }
+
+      .diagram-head-actions,
+      .diagram-tap-hint,
+      .diagram-lightbox {
+        display: none !important;
       }
 
       .diagram-stage {
@@ -4443,7 +4851,7 @@
           <button class="button ghost" id="heroFocusToggle" type="button">只看高频</button>
           <button class="button ghost" id="heroPrintButton" type="button">打印 / 存 PDF</button>
         </div>
-        <p class="hero-note">在原 408 全课程精修补全版基础上，全新绘制 21 张自适应浅/深色高清原理图（涵盖电路、数轴、芯片连线、TLB/Cache 全链路、单总线数据通路、五段流水线旁路、MESI 状态机、总线仲裁与异步互锁波形、多重中断与 DMA 时序），并新增 12 处硬核重难点深度推导。</p>
+        <p class="hero-note">在原 408 全课程精修补全版基础上，全新绘制 21 张自适应浅/深色高清原理图（涵盖电路、数轴、芯片连线、TLB/Cache 全链路、单总线数据通路、五段流水线旁路、MESI 状态机、总线仲裁与异步互锁波形、多重中断与 DMA 时序），并新增 12 处硬核重难点深度推导；支持手机端点击全屏、一键横屏铺满与双指缩放。</p>
 
         <svg class="hero-network" viewBox="0 0 480 310" aria-hidden="true" fill="none">
           <g stroke="rgba(167,243,208,.28)" stroke-width="1.3">
@@ -4645,15 +5053,19 @@
           </div>
 
           
-          <figure class="diagram-card" id="fig-1-1">
+          <figure class="diagram-card" id="fig-1-1" data-diagram-badge="原理图 1-1" data-diagram-title="现代计算机整机结构与“取指流 / 取数流”双路径">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 1-1</span>
                 <h4>现代计算机整机结构与“取指流 / 取数流”双路径</h4>
               </div>
-              <span class="diagram-sub">Host = CPU + 主存 · 以存储器为中心</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">Host = CPU + 主存 · 以存储器为中心</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-1-1" data-rotate="1" aria-label="横屏旋转全屏查看现代计算机整机结构与“取指流 / 取数流”双路径">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-1-1" data-rotate="0" aria-label="全屏放大查看现代计算机整机结构与“取指流 / 取数流”双路径">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-1-1" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看现代计算机整机结构与“取指流 / 取数流”双路径">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" role="img" aria-label="现代计算机整机硬件结构与取指执行双路径示意图">
   <defs>
   <marker id="fig01-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -4785,6 +5197,10 @@
   <path d="M674 288 H714" fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#fig01-arr-blue)"/>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-1-1" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>一图破除常见困惑：</strong>主存里的“指令 0”和“数据 a”本质上都是 0/1 串，主存自己根本分不清谁是指令谁是数据；真正区分它们的是 <strong>CPU 当前所处的工作周期</strong>——取指期从 MDR 读回的字节一律送往 <code>IR</code>（绿色虚线），执行期从 MDR 读回的字节一律送往 <code>ACC / ALU</code>（蓝色实线）。</figcaption>
           </figure>
 
@@ -5144,15 +5560,19 @@ FLOPS（每秒浮点运算次数） = 浮点操作次数 / 执行时间
           </div>
 
           
-          <figure class="diagram-card" id="fig-2-1">
+          <figure class="diagram-card" id="fig-2-1" data-diagram-badge="原理图 2-1" data-diagram-title="4 位补码模 16 时钟环：一眼看懂“减法变加法”与“溢出断层”">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 2-1</span>
                 <h4>4 位补码模 16 时钟环：一眼看懂“减法变加法”与“溢出断层”</h4>
               </div>
-              <span class="diagram-sub">模运算几何模型 · 彻底告别死记硬背</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">模运算几何模型 · 彻底告别死记硬背</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-2-1" data-rotate="1" aria-label="横屏旋转全屏查看4 位补码模 16 时钟环：一眼看懂“减法变加法”与“溢出断层”">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-2-1" data-rotate="0" aria-label="全屏放大查看4 位补码模 16 时钟环：一眼看懂“减法变加法”与“溢出断层”">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-2-1" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看4 位补码模 16 时钟环：一眼看懂“减法变加法”与“溢出断层”">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 415" role="img" aria-label="4位补码模16时钟圆环与溢出断层原理图">
   <defs>
   <marker id="fig02-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -5255,6 +5675,10 @@ FLOPS（每秒浮点运算次数） = 浮点操作次数 / 执行时间
   <text x="448" y="378" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="var(--amber)">推论：C 语言里 −INT_MIN == INT_MIN（1000 取反加 1 仍为 1000）！</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-2-1" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>关键洞见：</strong>在补码时钟环上，<strong>只有跨越 6 点钟方向（+7 ↔ −8）的断层才会发生有符号溢出</strong>；跨越 12 点钟方向（−1 ↔ 0，如 <code>(−1) + (+2) = +1</code>）虽然最高位产生了进位 <code>C_out = 1</code>，但那只是模 <code>2ⁿ</code> 的自然绕回，<strong>完全没有溢出</strong>！</figcaption>
           </figure>
 
@@ -5413,15 +5837,19 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-2-2">
+          <figure class="diagram-card" id="fig-2-2" data-diagram-badge="原理图 2-2" data-diagram-title="n 位加减合一硬件电路、四大标志位生成逻辑与 RCA / CLA 对比">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 2-2</span>
                 <h4>n 位加减合一硬件电路、四大标志位生成逻辑与 RCA / CLA 对比</h4>
               </div>
-              <span class="diagram-sub">ALU 核心电路 · 408 标志位必考架构</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">ALU 核心电路 · 408 标志位必考架构</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-2-2" data-rotate="1" aria-label="横屏旋转全屏查看n 位加减合一硬件电路、四大标志位生成逻辑与 RCA / CLA 对比">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-2-2" data-rotate="0" aria-label="全屏放大查看n 位加减合一硬件电路、四大标志位生成逻辑与 RCA / CLA 对比">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-2-2" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看n 位加减合一硬件电路、四大标志位生成逻辑与 RCA / CLA 对比">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 465" role="img" aria-label="n位补码无符号通用加减电路与标志位生成及先行进位对比图">
   <defs>
   <marker id="fig03-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -5547,6 +5975,10 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
   <text x="462" y="439" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.2" fill="var(--muted)">1 拍算 Gᵢ/Pᵢ + 2 级与或门同步生成全部 C₁~C₄（仅 3 级门延迟）</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-2-2" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>读图要点：</strong>加法器本体根本不知道输入是“有符号”还是“无符号”——它只管根据 <code>Sub</code> 把 <code>Y</code> 取反加 1 后做二进制加法，并<strong>同时算出全部 4 个标志位</strong>。后续的条件跳转指令再各取所需：有符号比较看 <code>OF/SF/ZF</code>，无符号比较看 <code>CF/ZF</code>。</figcaption>
           </figure>
 
@@ -5703,15 +6135,19 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-2-3">
+          <figure class="diagram-card" id="fig-2-3" data-diagram-badge="原理图 2-3" data-diagram-title="乘法（右移累加）vs 除法（左移加减）硬件寄存器数据通路对照">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 2-3</span>
                 <h4>乘法（右移累加）vs 除法（左移加减）硬件寄存器数据通路对照</h4>
               </div>
-              <span class="diagram-sub">乘法右移 [P, Y] · 除法左移 [R, Q]</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">乘法右移 [P, Y] · 除法左移 [R, Q]</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-2-3" data-rotate="1" aria-label="横屏旋转全屏查看乘法（右移累加）vs 除法（左移加减）硬件寄存器数据通路对照">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-2-3" data-rotate="0" aria-label="全屏放大查看乘法（右移累加）vs 除法（左移加减）硬件寄存器数据通路对照">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-2-3" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看乘法（右移累加）vs 除法（左移加减）硬件寄存器数据通路对照">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-label="Booth补码乘法器与加减交替除法器硬件数据通路对比图">
   <defs>
   <marker id="fig04-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -5821,6 +6257,10 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
   <text x="658" y="352" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.2" fill="var(--muted)">末轮若 R &lt; 0，补做一次 R ← R + Y 恢复正余数</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-2-3" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>对称记忆绝招：</strong>乘法和除法在硬件上几乎是镜像对称的！<strong>乘法</strong>把 2n 位结果从右向左生长（<code>[P, Y]</code> <strong>右移</strong>，低位乘数逐拍移出腾位给部分积）；<strong>除法</strong>把 2n 位被除数从左向右消耗（<code>[R, Q]</code> <strong>左移</strong>，右侧空出的末位逐拍填入新商 <code>Q₀</code>）。</figcaption>
           </figure>
           <div class="deep-dive">
@@ -5937,15 +6377,19 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-2-4">
+          <figure class="diagram-card" id="fig-2-4" data-diagram-badge="原理图 2-4" data-diagram-title="IEEE 754 单精度浮点数数轴分布、渐进下溢与 ULP 稀疏化规律">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 2-4</span>
                 <h4>IEEE 754 单精度浮点数数轴分布、渐进下溢与 ULP 稀疏化规律</h4>
               </div>
-              <span class="diagram-sub">彻底理解 float 为何大于 2²⁴ 就开始丢整数精度</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">彻底理解 float 为何大于 2²⁴ 就开始丢整数精度</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-2-4" data-rotate="1" aria-label="横屏旋转全屏查看IEEE 754 单精度浮点数数轴分布、渐进下溢与 ULP 稀疏化规律">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-2-4" data-rotate="0" aria-label="全屏放大查看IEEE 754 单精度浮点数数轴分布、渐进下溢与 ULP 稀疏化规律">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-2-4" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看IEEE 754 单精度浮点数数轴分布、渐进下溢与 ULP 稀疏化规律">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 355" role="img" aria-label="IEEE 754单精度浮点数数轴分布、渐进下溢与非均匀间距示意图">
   <defs>
   <marker id="fig05-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -6070,6 +6514,10 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
   <text x="440" y="328" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="var(--ink)">规律：每段 <tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="700" fill="var(--teal)">[2ᵉ, 2ᵉ⁺¹)</tspan> 内永远均匀挤着 <tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="700" fill="var(--teal)">2²³</tspan> 个浮点数 ⇒ 相邻间距 <tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="700" fill="var(--red)">ULP = 2ᵉ⁻²³</tspan>（区间长度翻倍，间距也翻倍！）</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-2-4" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>一图看透两大经典 408 难题：</strong>① 非规格化数把 <code>[0, 2⁻¹²⁶)</code> 切成 <code>2²³</code> 份，步长恰好等于首个规格化段的步长 <code>2⁻¹⁴⁹</code>，完美无缝衔接；② 当整数到达 <code>2²⁴ = 16,777,216</code> 后，步长 <code>ULP</code> 跃升为 <strong>2</strong>，因此 <code>16777217</code> 成了<strong>最小不能被 float 精确表示的正整数</strong>！</figcaption>
           </figure>
 
@@ -6136,15 +6584,19 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-2-5">
+          <figure class="diagram-card" id="fig-2-5" data-diagram-badge="原理图 2-5" data-diagram-title="IEEE 754 浮点加减五步流水与 GRS 舍入 / 二次右规闭环图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 2-5</span>
                 <h4>IEEE 754 浮点加减五步流水与 GRS 舍入 / 二次右规闭环图</h4>
               </div>
-              <span class="diagram-sub">看清粘滞位 S 如何记住“右侧非零尾巴”</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">看清粘滞位 S 如何记住“右侧非零尾巴”</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-2-5" data-rotate="1" aria-label="横屏旋转全屏查看IEEE 754 浮点加减五步流水与 GRS 舍入 / 二次右规闭环图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-2-5" data-rotate="0" aria-label="全屏放大查看IEEE 754 浮点加减五步流水与 GRS 舍入 / 二次右规闭环图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-2-5" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看IEEE 754 浮点加减五步流水与 GRS 舍入 / 二次右规闭环图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" role="img" aria-label="IEEE 754浮点加减法硬件五步流程图与舍入二次右规闭环">
   <defs>
   <marker id="fig06-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -6238,6 +6690,10 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
   <text x="752" y="289" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--ink-soft)">右侧曾移出过任意 1 即永置 1</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-2-5" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>高频考点提醒：</strong>为什么要专门设计一个<strong>粘滞位 S（Sticky Bit）</strong>？因为对阶时小阶尾数可能右移十几位，硬件不可能保留无穷多位；只要在 <code>G、R</code> 之后被挤掉的任意比特里出现过哪怕一个 <code>1</code>，<code>S</code> 就被“粘”在 <code>1</code> 上不放——这样就能精确区分丢弃部分是“<strong>恰好等于 0.5（<code>100</code>）</strong>”还是“<strong>严格大于 0.5（<code>101</code>）</strong>”！</figcaption>
           </figure>
 
@@ -6421,15 +6877,19 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-3-1">
+          <figure class="diagram-card" id="fig-3-1" data-diagram-badge="原理图 3-1" data-diagram-title="DRAM 二维双译码行列复用结构与三种刷新方式时序对比">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 3-1</span>
                 <h4>DRAM 二维双译码行列复用结构与三种刷新方式时序对比</h4>
               </div>
-              <span class="diagram-sub">为什么按行刷新 & 异步刷新如何消灭长死区</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">为什么按行刷新 & 异步刷新如何消灭长死区</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-3-1" data-rotate="1" aria-label="横屏旋转全屏查看DRAM 二维双译码行列复用结构与三种刷新方式时序对比">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-3-1" data-rotate="0" aria-label="全屏放大查看DRAM 二维双译码行列复用结构与三种刷新方式时序对比">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-3-1" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看DRAM 二维双译码行列复用结构与三种刷新方式时序对比">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 445" role="img" aria-label="DRAM二维双译码行列地址复用与三种刷新方式时序对比图">
   <defs>
   <marker id="fig07-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -6551,6 +7011,10 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
   </g>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-3-1" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>高频计算避坑：</strong>遇到 <code>4M × 8 bit</code> DRAM 刷新的题目，先看芯片内部矩阵排成多少行（若未明说通常按方阵开根号，如 <code>4M = 2048 × 2048</code> ⇒ 2048 行）。记住：<strong>刷新间隔 = 刷新周期 ÷ 行数</strong>，且<strong>单次异步刷新的极短暂停仍占 1 个存取周期 <code>Tₘ</code></strong>，只是把原本 64 μs 的集中卡顿打散成了 128 次几乎无感的 0.5 μs！</figcaption>
           </figure>
 
@@ -6637,15 +7101,19 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-3-2">
+          <figure class="diagram-card" id="fig-3-2" data-diagram-badge="原理图 3-2" data-diagram-title="64K×8 芯片字位扩展完整连线图 & 低位交叉无冲突 vs 体冲突时空甘特图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 3-2</span>
                 <h4>64K×8 芯片字位扩展完整连线图 & 低位交叉无冲突 vs 体冲突时空甘特图</h4>
               </div>
-              <span class="diagram-sub">408 主存硬件设计 + 交叉计算两大必考模型</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">408 主存硬件设计 + 交叉计算两大必考模型</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-3-2" data-rotate="1" aria-label="横屏旋转全屏查看64K×8 芯片字位扩展完整连线图 & 低位交叉无冲突 vs 体冲突时空甘特图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-3-2" data-rotate="0" aria-label="全屏放大查看64K×8 芯片字位扩展完整连线图 & 低位交叉无冲突 vs 体冲突时空甘特图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-3-2" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看64K×8 芯片字位扩展完整连线图 & 低位交叉无冲突 vs 体冲突时空甘特图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" role="img" aria-label="64K乘8主存芯片字位同时扩展连线图与低位交叉多模块存储器时空甘特图">
   <defs>
   <marker id="fig08-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -6795,6 +7263,10 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
   <text x="655" y="452" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="800" fill="var(--red)">连读 8 字 (4 轮) = 4T + (2−1)τ = 850 ns！</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-3-2" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>看图秒懂公式差异：</strong>在左图（<code>m = 4</code>）中，等轮流启动完 <code>M₀→M₁→M₂→M₃</code> 刚好过了 <code>4τ = 200 ns = T</code>，此时 <code>M₀</code> 恰好空闲可以立刻接“字 4”；而在右图（<code>m = 2</code>）中，启动完 <code>M₀、M₁</code> 才过了 <code>100 ns</code>，<code>M₀</code> 还要再忙 <code>100 ns</code> 才能接“字 2”，于是每轮起点都被迫按 <code>T = 200 ns</code> 对齐！</figcaption>
           </figure>
 
@@ -6901,15 +7373,19 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-3-3">
+          <figure class="diagram-card" id="fig-3-3" data-diagram-badge="原理图 3-3" data-diagram-title="直接映射 / N 路组相联 / 全相联：硬件比较器数量与查找结构对比">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 3-3</span>
                 <h4>直接映射 / N 路组相联 / 全相联：硬件比较器数量与查找结构对比</h4>
               </div>
-              <span class="diagram-sub">看懂硬件电路，自然记住 Tag 宽度与比较器考题</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">看懂硬件电路，自然记住 Tag 宽度与比较器考题</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-3-3" data-rotate="1" aria-label="横屏旋转全屏查看直接映射 / N 路组相联 / 全相联：硬件比较器数量与查找结构对比">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-3-3" data-rotate="0" aria-label="全屏放大查看直接映射 / N 路组相联 / 全相联：硬件比较器数量与查找结构对比">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-3-3" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看直接映射 / N 路组相联 / 全相联：硬件比较器数量与查找结构对比">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="Cache直接映射、组相联映射与全相联映射硬件比较器查找结构对比图">
   <defs>
   <marker id="fig09-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -7039,6 +7515,10 @@ C₃ = G₃ + P₃G₂ + P₃P₂G₁ + P₃P₂P₁C₀</div>
   <text x="731" y="376" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" fill="var(--teal)">仅适用于极小容量的 TLB 快表!</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-3-3" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>高频考题一眼破：</strong>若某 64 KB Cache、块 64 B（共 1024 行）采用 <strong>8 路组相联</strong>，问“至少需要多少个 Tag 比较器？每个比较器宽多少位？”——看中间图立即秒答：<strong>8 个比较器</strong>（等于路数 N），<strong>每个宽度 = Tag 位数</strong>（组数 128 ⇒ Index 7 位 ⇒ 32 位地址时 Tag = <code>32 − 7 − 6 = 19 位</code>）！</figcaption>
           </figure>
 
@@ -7375,15 +7855,19 @@ Cache 总容量 (bit) = Cache 总行数 × ( 块大小×8 + 每行控制位数 )
           </div>
 
           
-          <figure class="diagram-card" id="fig-3-4">
+          <figure class="diagram-card" id="fig-3-4" data-diagram-badge="原理图 3-4" data-diagram-title="虚拟地址 → TLB → 页表 → 物理地址 → Cache 全链路硬件协同架构图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 3-4</span>
                 <h4>虚拟地址 → TLB → 页表 → 物理地址 → Cache 全链路硬件协同架构图</h4>
               </div>
-              <span class="diagram-sub">打通计组 × 操作系统的核心大题骨架</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">打通计组 × 操作系统的核心大题骨架</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-3-4" data-rotate="1" aria-label="横屏旋转全屏查看虚拟地址 → TLB → 页表 → 物理地址 → Cache 全链路硬件协同架构图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-3-4" data-rotate="0" aria-label="全屏放大查看虚拟地址 → TLB → 页表 → 物理地址 → Cache 全链路硬件协同架构图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-3-4" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看虚拟地址 → TLB → 页表 → 物理地址 → Cache 全链路硬件协同架构图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 475" role="img" aria-label="虚拟地址经过TLB快表、页表翻译为物理地址再查找Cache的全链路硬件架构图">
   <defs>
   <marker id="fig10-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -7489,6 +7973,10 @@ Cache 总容量 (bit) = Cache 总行数 × ( 块大小×8 + 每行控制位数 )
   <path d="M736 392 V376" stroke="var(--red)" stroke-width="2" marker-end="url(#fig10-arr-red)"/>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-3-4" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>全图最值钱的两个视觉锚点：</strong>① <strong>页内偏移（低 12 位）从头到尾一个比特都不变</strong>，直接绕过 TLB 和页表拼进物理地址；② <strong>两级包容铁律</strong>一目了然——TLB 只是主存有效页表的缓存（TLB 命中必页命中），Cache 只是物理主存的缓存（缺页时不可能 Cache 命中）！</figcaption>
           </figure>
 
@@ -7734,15 +8222,19 @@ Cache 总容量 (bit) = Cache 总行数 × ( 块大小×8 + 每行控制位数 )
           </div>
 
           
-          <figure class="diagram-card" id="fig-4-1">
+          <figure class="diagram-card" id="fig-4-1" data-diagram-badge="原理图 4-1" data-diagram-title="基础数据寻址与复合寻址（先变址后间址 vs 先间址后变址）指针追踪图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 4-1</span>
                 <h4>基础数据寻址与复合寻址（先变址后间址 vs 先间址后变址）指针追踪图</h4>
               </div>
-              <span class="diagram-sub">看清每条箭头：一次箭头进主存 = 一次访存</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">看清每条箭头：一次箭头进主存 = 一次访存</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-4-1" data-rotate="1" aria-label="横屏旋转全屏查看基础数据寻址与复合寻址（先变址后间址 vs 先间址后变址）指针追踪图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-4-1" data-rotate="0" aria-label="全屏放大查看基础数据寻址与复合寻址（先变址后间址 vs 先间址后变址）指针追踪图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-4-1" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看基础数据寻址与复合寻址（先变址后间址 vs 先间址后变址）指针追踪图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" role="img" aria-label="直接寻址、间接寻址、变址寻址与两种复合寻址访存路径对比图">
   <defs>
   <marker id="fig11-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -7846,6 +8338,10 @@ Cache 总容量 (bit) = Cache 总行数 × ( 块大小×8 + 每行控制位数 )
   <text x="654" y="382" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)">用途：查“指向数组的指针”（先从 M[A] 取出数组首址，再偏移 IX）</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-4-1" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>彻底区分两种复合寻址的 C 语言类比：</strong>① <strong>先变址后间址</strong> <code>M[(IX)+A]</code> 好比 C 语言的 <code>*ptr_arr[i]</code>（先用下标 <code>IX</code> 在指针数组 <code>A</code> 里找第 i 个指针，再解引用）；② <strong>先间址后变址</strong> <code>M[A]+(IX)</code> 好比 <code>(*p)[i]</code>（先解引用拿到数组首址 <code>M[A]</code>，再加下标 <code>IX</code>）！</figcaption>
           </figure>
 
@@ -7987,15 +8483,19 @@ L_done:</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-4-2">
+          <figure class="diagram-card" id="fig-4-2" data-diagram-badge="原理图 4-2" data-diagram-title="32 位 x86 函数调用栈帧生命周期四阶段动态演化图（call → 建帧 → leave → ret）">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 4-2</span>
                 <h4>32 位 x86 函数调用栈帧生命周期四阶段动态演化图（call → 建帧 → leave → ret）</h4>
               </div>
-              <span class="diagram-sub">408 汇编大题必考 · EBP 链式回溯原理</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">408 汇编大题必考 · EBP 链式回溯原理</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-4-2" data-rotate="1" aria-label="横屏旋转全屏查看32 位 x86 函数调用栈帧生命周期四阶段动态演化图（call → 建帧 → leave → ret）">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-4-2" data-rotate="0" aria-label="全屏放大查看32 位 x86 函数调用栈帧生命周期四阶段动态演化图（call → 建帧 → leave → ret）">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-4-2" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看32 位 x86 函数调用栈帧生命周期四阶段动态演化图（call → 建帧 → leave → ret）">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-label="32位x86函数调用栈帧四阶段动态指针演化图">
   <defs>
   <marker id="fig12-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -8087,6 +8587,10 @@ L_done:</div>
   <text x="765" y="352" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.8" font-weight="700" fill="var(--violet)">EBP/ESP 完美回到图①状态!</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-4-2" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>一眼记住 <code>leave</code> 的神奇之处：</strong>第③阶段里，哪怕函数中间 <code>push</code> 或 <code>sub esp</code> 了多少局部变量，只要最后执行一条 <code>leave</code>（先 <code>mov esp, ebp</code> 瞬间回收全部局部变量，再 <code>pop ebp</code> 恢复调用者帧底），<code>esp</code> 就<strong>丝毫不差地重新停在返回地址 <code>[ebp+4]</code> 上</strong>，紧接着 <code>ret</code> 一弹即精确回家！</figcaption>
           </figure>
           <div class="deep-dive">
@@ -8267,15 +8771,19 @@ L_done:</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-5-1">
+          <figure class="diagram-card" id="fig-5-1" data-diagram-badge="原理图 5-1" data-diagram-title="指令周期四阶段状态机（FE / IND / EX / INT）与主存信息分流图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 5-1</span>
                 <h4>指令周期四阶段状态机（FE / IND / EX / INT）与主存信息分流图</h4>
               </div>
-              <span class="diagram-sub">理解四个机器周期的跳转条件与各自任务</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">理解四个机器周期的跳转条件与各自任务</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-5-1" data-rotate="1" aria-label="横屏旋转全屏查看指令周期四阶段状态机（FE / IND / EX / INT）与主存信息分流图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-5-1" data-rotate="0" aria-label="全屏放大查看指令周期四阶段状态机（FE / IND / EX / INT）与主存信息分流图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-5-1" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看指令周期四阶段状态机（FE / IND / EX / INT）与主存信息分流图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 315" role="img" aria-label="CPU指令周期四阶段状态机FE、IND、EX、INT及主存信息分流图">
   <defs>
   <marker id="fig13-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -8346,6 +8854,10 @@ L_done:</div>
   <text x="440" y="289" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="var(--ink-soft)">完全看四个触发器谁为 1：<tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="700" fill="var(--teal)">FE=1</tspan> 是指令(送IR) · <tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="700" fill="var(--amber)">IND=1</tspan> 是有效地址(送MAR) · <tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="700" fill="var(--blue)">EX=1</tspan> 是数据(送运算器)！</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-5-1" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>常见概念坑：</strong>① <strong>空操作指令（NOP）</strong>只有 <code>FE</code> 周期，没有 <code>IND</code> 也没有实质访存的 <code>EX</code>；② <strong>中断检测时刻</strong>一定是在 <code>EX</code> 周期结束前，绝不会在取指刚做一半时强行响应外部中断！</figcaption>
           </figure>
 
@@ -8393,15 +8905,19 @@ L_done:</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-5-2">
+          <figure class="diagram-card" id="fig-5-2" data-diagram-badge="原理图 5-2" data-diagram-title="CPU 内部单总线数据通路全貌（直击暂存器 Y、Z 的物理存在意义）">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 5-2</span>
                 <h4>CPU 内部单总线数据通路全貌（直击暂存器 Y、Z 的物理存在意义）</h4>
               </div>
-              <span class="diagram-sub">看懂此图，408 数据通路微操作大题绝不漏拍</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">看懂此图，408 数据通路微操作大题绝不漏拍</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-5-2" data-rotate="1" aria-label="横屏旋转全屏查看CPU 内部单总线数据通路全貌（直击暂存器 Y、Z 的物理存在意义）">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-5-2" data-rotate="0" aria-label="全屏放大查看CPU 内部单总线数据通路全貌（直击暂存器 Y、Z 的物理存在意义）">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-5-2" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看CPU 内部单总线数据通路全貌（直击暂存器 Y、Z 的物理存在意义）">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="CPU内部单总线数据通路完整结构图含暂存器Y和Z">
   <defs>
   <marker id="fig14-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -8498,6 +9014,10 @@ L_done:</div>
   <text x="536" y="388" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--ink-soft)">  下拍 Z_out 打开占总线，安全写回目的寄存器 R1!</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-5-2" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>高频答题自查：</strong>单总线执行任意二元 ALU 运算（如 <code>ADD / SUB</code>）必然占 <strong>3 拍</strong>：第 1 拍放 <code>Y</code>、第 2 拍另一数上总线算完进 <code>Z</code>、第 3 拍 <code>Z</code> 上总线写回目的寄存器！如果某拍你同时写了 <code>R0_out</code> 和 <code>R1_out</code>，说明同一拍有两个输出争抢单总线，<strong>立刻判定错误！</strong></figcaption>
           </figure>
 
@@ -8579,15 +9099,19 @@ L_done:</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-5-3">
+          <figure class="diagram-card" id="fig-5-3" data-diagram-badge="原理图 5-3" data-diagram-title="微程序控制器完整硬件闭环架构与水平型微指令字段结构图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 5-3</span>
                 <h4>微程序控制器完整硬件闭环架构与水平型微指令字段结构图</h4>
               </div>
-              <span class="diagram-sub">CM / CMAR / CMDR / 微地址形成部件一次理清</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">CM / CMAR / CMDR / 微地址形成部件一次理清</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-5-3" data-rotate="1" aria-label="横屏旋转全屏查看微程序控制器完整硬件闭环架构与水平型微指令字段结构图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-5-3" data-rotate="0" aria-label="全屏放大查看微程序控制器完整硬件闭环架构与水平型微指令字段结构图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-5-3" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看微程序控制器完整硬件闭环架构与水平型微指令字段结构图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-label="微程序控制器内部硬件闭环架构图含CM、CMAR、CMDR与微地址形成部件">
   <defs>
   <marker id="fig15-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -8677,6 +9201,10 @@ L_done:</div>
   <text x="42" y="240" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="var(--muted)">1 个微命令 ↔ 1 个微操作；执行微程序末尾跳回“公共取指微程序”入口</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-5-3" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>高频计算必记两公式：</strong>① <strong>字段直接编码分组铁律</strong>：<strong>互斥微命令（不能同拍发出，如 <code>R0_out</code> 与 <code>R1_out</code>）分入同一字段</strong>，每段必须留 1 个编码（全 0）代表“不操作”，故含 <code>k</code> 个互斥微命令的字段需 <code>⌈log₂(k+1)⌉</code> 位；<strong>相容微命令（需要同拍并行发出）必须分入不同字段</strong>！② <strong>控制存储器容量 = 微指令总条数 × 微指令字长</strong>。</figcaption>
           </figure>
 
@@ -8829,15 +9357,19 @@ L_done:</div>
           </div>
 
           
-          <figure class="diagram-card" id="fig-5-4">
+          <figure class="diagram-card" id="fig-5-4" data-diagram-badge="原理图 5-4" data-diagram-title="五段式流水线硬件通路（双红线旁路转发）& 2 位饱和分支预测状态机">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 5-4</span>
                 <h4>五段式流水线硬件通路（双红线旁路转发）& 2 位饱和分支预测状态机</h4>
               </div>
-              <span class="diagram-sub">408 流水线核心架构 + 分支预测必考机制</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">408 流水线核心架构 + 分支预测必考机制</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-5-4" data-rotate="1" aria-label="横屏旋转全屏查看五段式流水线硬件通路（双红线旁路转发）& 2 位饱和分支预测状态机">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-5-4" data-rotate="0" aria-label="全屏放大查看五段式流水线硬件通路（双红线旁路转发）& 2 位饱和分支预测状态机">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-5-4" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看五段式流水线硬件通路（双红线旁路转发）& 2 位饱和分支预测状态机">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 485" role="img" aria-label="五段式指令流水线数据通路旁路转发与2位饱和分支预测状态机图">
   <defs>
   <marker id="fig16-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -8985,6 +9517,10 @@ L_done:</div>
   <text x="440" y="456" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.8" fill="var(--ink)"><strong>经典妙处：</strong>嵌套循环内层执行 100 次时长期停在 <tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="800" fill="var(--teal)">11(强跳)</tspan>；最后退出那 1 次不跳只把它降到 <tspan font-family="'Cascadia Code', 'DejaVu Sans Mono', Consolas, monospace" font-weight="800" fill="var(--blue)">10(弱跳)</tspan>——下次再进内层仍预测跳，<strong>命中率 99%！</strong></text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-5-4" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>一图串起三大冒险解法：</strong>① <strong>结构冒险</strong>靠分离 <code>I-Cache/D-Cache</code> 与寄存器堆“前半拍写、后半拍读”化解；② <strong>数据冒险</strong>靠图中两条红色旁路把 <code>EX/M</code> 和 <code>M/WB</code> 的新鲜结果提前灌回 <code>ALU</code> 前的 <code>MUX</code>；③ <strong>控制冒险</strong>靠 2 位饱和计数器容忍单次循环退出“反常”，大幅拉高分支预测准确率！</figcaption>
           </figure>
 
@@ -9165,15 +9701,19 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
           </div>
 
           
-          <figure class="diagram-card" id="fig-5-5">
+          <figure class="diagram-card" id="fig-5-5" data-diagram-badge="原理图 5-5" data-diagram-title="多核处理器 MESI 缓存一致性状态转换图与伪共享（False Sharing）原理">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 5-5</span>
                 <h4>多核处理器 MESI 缓存一致性状态转换图与伪共享（False Sharing）原理</h4>
               </div>
-              <span class="diagram-sub">近年 408 并行多核高频新考点</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">近年 408 并行多核高频新考点</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-5-5" data-rotate="1" aria-label="横屏旋转全屏查看多核处理器 MESI 缓存一致性状态转换图与伪共享（False Sharing）原理">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-5-5" data-rotate="0" aria-label="全屏放大查看多核处理器 MESI 缓存一致性状态转换图与伪共享（False Sharing）原理">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-5-5" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看多核处理器 MESI 缓存一致性状态转换图与伪共享（False Sharing）原理">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-label="多核处理器MESI缓存一致性状态转换图与伪共享乒乓失效示意图">
   <defs>
   <marker id="fig17-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -9292,6 +9832,10 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
   <text x="586" y="336" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="800" fill="var(--teal)">解法：alignas(64) 字节填充拆进两行！</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-5-5" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>一眼记住关键区分：</strong><strong>E（独占）</strong>状态存在的唯一意义，就是当某数据只被单核使用并随后发生写入时，可直接从 <code>E → M</code> 而<strong>不需要占用总线发广播作废信号</strong>！如果只有 MSI 三态，单核程序每次修改私有变量都要白白广播一次总线！</figcaption>
           </figure>
 
@@ -9477,15 +10021,19 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
           </div>
 
           
-          <figure class="diagram-card" id="fig-6-1">
+          <figure class="diagram-card" id="fig-6-1" data-diagram-badge="原理图 6-1" data-diagram-title="三种集中式总线仲裁电路拓扑 & 异步定时三种互锁握手时序波形">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 6-1</span>
                 <h4>三种集中式总线仲裁电路拓扑 & 异步定时三种互锁握手时序波形</h4>
               </div>
-              <span class="diagram-sub">数清箭头与根数，408 总线选择题秒杀</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">数清箭头与根数，408 总线选择题秒杀</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-6-1" data-rotate="1" aria-label="横屏旋转全屏查看三种集中式总线仲裁电路拓扑 & 异步定时三种互锁握手时序波形">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-6-1" data-rotate="0" aria-label="全屏放大查看三种集中式总线仲裁电路拓扑 & 异步定时三种互锁握手时序波形">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-6-1" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看三种集中式总线仲裁电路拓扑 & 异步定时三种互锁握手时序波形">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 465" role="img" aria-label="三种集中式总线仲裁电路拓扑与异步定时不互锁半互锁全互锁波形对比图">
   <defs>
   <marker id="fig18-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -9601,6 +10149,10 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
   <text x="727" y="429" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="var(--muted)">双向确认绝不丢信号（共 3 条因果）</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-6-1" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>波形速记规律：</strong>三种异步互锁方式的本质区别，就是上图里的<strong>因果箭头条数</strong>——<strong>不互锁 1 条</strong>（只有“收到请求→发回答”）、<strong>半互锁 2 条</strong>（加上“收到回答→撤请求”）、<strong>全互锁 3 条</strong>（再加上“看到请求撤销→撤回答”），箭头越多越可靠但也越慢！</figcaption>
           </figure>
 
@@ -9672,15 +10224,19 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
           </div>
 
           
-          <figure class="diagram-card" id="fig-7-1">
+          <figure class="diagram-card" id="fig-7-1" data-diagram-badge="原理图 7-1" data-diagram-title="I/O 接口内部三大端口寄存器与主机/设备双侧信号架构图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 7-1</span>
                 <h4>I/O 接口内部三大端口寄存器与主机/设备双侧信号架构图</h4>
               </div>
-              <span class="diagram-sub">看懂为什么状态口和控制口可以共用同一个端口地址</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">看懂为什么状态口和控制口可以共用同一个端口地址</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-7-1" data-rotate="1" aria-label="横屏旋转全屏查看I/O 接口内部三大端口寄存器与主机/设备双侧信号架构图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-7-1" data-rotate="0" aria-label="全屏放大查看I/O 接口内部三大端口寄存器与主机/设备双侧信号架构图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-7-1" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看I/O 接口内部三大端口寄存器与主机/设备双侧信号架构图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" role="img" aria-label="I/O接口内部硬件结构图含数据缓冲、状态与控制寄存器及编址信号">
   <defs>
   <marker id="fig19-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -9760,6 +10316,10 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
   <path d="M644 184 H718" stroke="var(--ink)" stroke-width="2.4" marker-start="url(#fig19-arr-ink)" marker-end="url(#fig19-arr-ink)"/>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-7-1" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>高频辨析记忆：</strong>CPU 通过<strong>数据总线</strong>不仅传输普通数据，也传输<strong>状态字、控制命令字和中断类型号</strong>！状态寄存器（CPU 只读）和控制寄存器（CPU 只写）因为读写方向天然互斥，所以硬件上用读/写控制线区分，完全可以共用同一个端口地址！</figcaption>
           </figure>
 
@@ -9925,15 +10485,19 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
               <li><code>70 ～ 85 μs</code>：<strong>B</strong> 跑完剩余 15 μs，结束并返回主程序继续执行！</li>
             </ol>
             
-          <figure class="diagram-card" id="fig-7-2">
+          <figure class="diagram-card" id="fig-7-2" data-diagram-badge="原理图 7-2" data-diagram-title="多重中断嵌套执行轨迹时空图（对应例题 7.2：0～85 μs 全程可视化）">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 7-2</span>
                 <h4>多重中断嵌套执行轨迹时空图（对应例题 7.2：0～85 μs 全程可视化）</h4>
               </div>
-              <span class="diagram-sub">画时间轴 3 秒看清抢占与挂起，绝不错漏 1 微秒</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">画时间轴 3 秒看清抢占与挂起，绝不错漏 1 微秒</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-7-2" data-rotate="1" aria-label="横屏旋转全屏查看多重中断嵌套执行轨迹时空图（对应例题 7.2：0～85 μs 全程可视化）">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-7-2" data-rotate="0" aria-label="全屏放大查看多重中断嵌套执行轨迹时空图（对应例题 7.2：0～85 μs 全程可视化）">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-7-2" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看多重中断嵌套执行轨迹时空图（对应例题 7.2：0～85 μs 全程可视化）">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-label="多重中断屏蔽字嵌套执行轨迹0到85微秒时空图">
   <defs>
   <marker id="fig20-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -10043,6 +10607,10 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
   <text x="440" y="370" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="700" fill="var(--teal)">最大栈嵌套深度 = 3 层（主 → B → A → D）；50 μs 处 A 返回 B 瞬间解除对 C 的屏蔽，C 立即插队抢占 B！</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-7-2" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>最容易卡壳的 50 μs 瞬间：</strong>很多同学以为 <code>A</code> 在 50 μs 结束后应该先回 <code>B</code> 跑一会儿，其实 <code>A</code> 返回 <code>B</code> 的那一刻恢复了 <code>B</code> 的屏蔽字 <code>0100</code>（对 <code>C</code> 开放），CPU 在恢复开中断的瞬间立刻发现早已挂起的 <strong><code>C</code></strong>（且 <code>C &gt; B</code>），于是 <strong><code>B</code> 甚至还没来得及跑 1 条指令就被 <code>C</code> 抢占</strong>！</figcaption>
           </figure>
 
@@ -10106,15 +10674,19 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
           </div>
 
           
-          <figure class="diagram-card" id="fig-7-3">
+          <figure class="diagram-card" id="fig-7-3" data-diagram-badge="原理图 7-3" data-diagram-title="程序中断（绕道 CPU）vs DMA（直通主存）路径对比与周期挪用时序图">
             <div class="diagram-head">
               <div class="diagram-head-main">
                 <span class="diagram-badge">原理图 7-3</span>
                 <h4>程序中断（绕道 CPU）vs DMA（直通主存）路径对比与周期挪用时序图</h4>
               </div>
-              <span class="diagram-sub">一眼吃透 DMA 与中断的四大本质区别</span>
+              <div class="diagram-head-actions">
+                <span class="diagram-sub">一眼吃透 DMA 与中断的四大本质区别</span>
+                <button class="diagram-action-btn rotate-mobile-btn" type="button" data-open-diagram="fig-7-3" data-rotate="1" aria-label="横屏旋转全屏查看程序中断（绕道 CPU）vs DMA（直通主存）路径对比与周期挪用时序图">↻ 横屏铺满</button>
+                <button class="diagram-action-btn" type="button" data-open-diagram="fig-7-3" data-rotate="0" aria-label="全屏放大查看程序中断（绕道 CPU）vs DMA（直通主存）路径对比与周期挪用时序图">⤢ 全屏放大</button>
+              </div>
             </div>
-            <div class="diagram-stage">
+            <div class="diagram-stage" data-open-diagram="fig-7-3" data-rotate="auto" role="button" tabindex="0" aria-label="点击全屏查看程序中断（绕道 CPU）vs DMA（直通主存）路径对比与周期挪用时序图">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" role="img" aria-label="程序中断绕道CPU与DMA直通主存路径对比及周期挪用时序图">
   <defs>
   <marker id="fig21-arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8.8 5 L1 8.5 z" fill="var(--teal)"/></marker>
@@ -10211,6 +10783,10 @@ I₃: MUL R1, R6, R7    ; 写 R1 → 与 I₂ 构成 WAR（读后写，反相关
   <text x="440" y="402" text-anchor="middle" font-family="'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.2" font-weight="700" fill="var(--violet)">全程无需保存 CPU 断点/寄存器现场：因为 CPU 根本没切换程序，只是在主存冲突时短暂停等 1 个存取周期！</text>
 </svg>
             </div>
+            <button class="diagram-tap-hint" type="button" data-open-diagram="fig-7-3" data-rotate="1">
+              <span>点图或此处横屏铺满 · 支持双指缩放与拖动</span>
+              <span>↻ 横看 →</span>
+            </button>
             <figcaption class="diagram-caption"><strong>高频辨析终极口诀：</strong>① <strong>为什么 DMA 响应时机是“存取周期末”，而中断必须是“指令周期末”？</strong>因为 DMA 只是向 CPU 借 1 拍主存总线，<strong>完全不改变 CPU 内部 PC 和寄存器</strong>，只要当前那一次内存读写完了就能插队；而中断要打断主程序、切换 PC 去跑 ISR，必须等当前整条指令执行完整才安全！② <strong>为什么 DMA 优先级高于 I/O 中断？</strong>因为 DMA 服务高速块设备，缓冲器 <code>DR</code> 极小，不立刻挪周期搬进主存就会被后续高速数据冲掉丢失！</figcaption>
           </figure>
 
@@ -10862,5 +11438,404 @@ CPU 查询/中断占用率 = (每秒次数 × 单次时钟周期数) / CPU 主�
       updateScrollState();
     })();
   </script>
+  <script>
+    (() => {
+      const cards = [...document.querySelectorAll("figure.diagram-card[id]")];
+      if (!cards.length) return;
+
+      // Build Lightbox DOM once
+      const overlay = document.createElement("div");
+      overlay.className = "diagram-lightbox";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "全屏原理图查看器");
+      overlay.innerHTML = `
+        <div class="lb-topbar">
+          <div class="lb-meta">
+            <span class="lb-counter" id="lbCounter">1 / ${cards.length}</span>
+            <p class="lb-title" id="lbTitle"></p>
+          </div>
+          <button class="lb-close" id="lbClose" type="button" aria-label="关闭全屏查看">✕</button>
+        </div>
+        <div class="lb-viewport" id="lbViewport">
+          <div class="lb-canvas" id="lbCanvas"></div>
+          <div class="lb-gesture-toast" id="lbToast"></div>
+        </div>
+        <div class="lb-caption-drawer" id="lbCaption" hidden></div>
+        <div class="lb-dock">
+          <button class="lb-btn" id="lbPrev" type="button" aria-label="上一张图">‹ 上张</button>
+          <button class="lb-btn" id="lbZoomOut" type="button" aria-label="缩小">−</button>
+          <span class="lb-zoom-readout" id="lbZoomReadout">100%</span>
+          <button class="lb-btn" id="lbZoomIn" type="button" aria-label="放大">+</button>
+          <button class="lb-btn" id="lbReset" type="button" aria-label="重置视图">重置</button>
+          <button class="lb-btn lb-rotate-btn" id="lbRotate" type="button" aria-label="旋转横屏查看">↻ 横屏</button>
+          <button class="lb-btn" id="lbCapBtn" type="button" aria-expanded="false">要点</button>
+          <button class="lb-btn" id="lbNext" type="button" aria-label="下一张图">下张 ›</button>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      const lbCounter = document.getElementById("lbCounter");
+      const lbTitle = document.getElementById("lbTitle");
+      const lbClose = document.getElementById("lbClose");
+      const lbViewport = document.getElementById("lbViewport");
+      const lbCanvas = document.getElementById("lbCanvas");
+      const lbToast = document.getElementById("lbToast");
+      const lbCaption = document.getElementById("lbCaption");
+      const lbPrev = document.getElementById("lbPrev");
+      const lbNext = document.getElementById("lbNext");
+      const lbZoomOut = document.getElementById("lbZoomOut");
+      const lbZoomIn = document.getElementById("lbZoomIn");
+      const lbZoomReadout = document.getElementById("lbZoomReadout");
+      const lbReset = document.getElementById("lbReset");
+      const lbRotate = document.getElementById("lbRotate");
+      const lbCapBtn = document.getElementById("lbCapBtn");
+
+      let isOpen = false;
+      let currentIndex = 0;
+      let rotated = false;
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let vbW = 880;
+      let vbH = 420;
+      let baseW = 880;
+      let baseH = 420;
+      let toastTimer = 0;
+
+      const MIN_SCALE = 1;
+      const MAX_SCALE = 4.5;
+
+      function showToast(msg) {
+        lbToast.textContent = msg;
+        lbToast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => lbToast.classList.remove("is-visible"), 2200);
+      }
+
+      function clampPan() {
+        const vp = lbViewport.getBoundingClientRect();
+        const effW = (rotated ? baseH : baseW) * scale;
+        const effH = (rotated ? baseW : baseH) * scale;
+        const maxX = Math.max(0, (effW - vp.width) / 2 + 48);
+        const maxY = Math.max(0, (effH - vp.height) / 2 + 48);
+        if (scale <= 1.02) {
+          tx = Math.max(-24, Math.min(24, tx));
+          ty = Math.max(-24, Math.min(24, ty));
+        } else {
+          tx = Math.max(-maxX, Math.min(maxX, tx));
+          ty = Math.max(-maxY, Math.min(maxY, ty));
+        }
+      }
+
+      function applyTransform(animate) {
+        clampPan();
+        lbCanvas.style.transition = animate ? "transform 0.18s ease" : "none";
+        lbCanvas.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rotated ? 90 : 0}deg)`;
+        lbZoomReadout.textContent = `${Math.round(scale * 100)}%`;
+        lbRotate.classList.toggle("is-active", rotated);
+        lbRotate.textContent = rotated ? "↺ 竖屏" : "↻ 横屏";
+      }
+
+      function computeBaseSize() {
+        const vp = lbViewport.getBoundingClientRect();
+        if (!vp.width || !vp.height) return;
+        const padX = vp.width < 600 ? 14 : 28;
+        const padY = vp.height < 600 ? 14 : 28;
+        const availW = Math.max(120, vp.width - padX);
+        const availH = Math.max(120, vp.height - padY);
+        const fit = rotated
+          ? Math.min(availH / vbW, availW / vbH)
+          : Math.min(availW / vbW, availH / vbH);
+        baseW = Math.round(vbW * fit);
+        baseH = Math.round(vbH * fit);
+        lbCanvas.style.width = `${baseW}px`;
+        lbCanvas.style.height = `${baseH}px`;
+      }
+
+      function resetView(animate) {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+        computeBaseSize();
+        applyTransform(animate);
+      }
+
+      function zoomAround(nextScale, clientX, clientY, animate) {
+        const clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextScale));
+        const vp = lbViewport.getBoundingClientRect();
+        const cx = clientX - (vp.left + vp.width / 2);
+        const cy = clientY - (vp.top + vp.height / 2);
+        const ratio = clamped / scale;
+        tx = cx - (cx - tx) * ratio;
+        ty = cy - (cy - ty) * ratio;
+        scale = clamped;
+        if (scale <= 1.01) {
+          scale = 1;
+          tx = 0;
+          ty = 0;
+        }
+        applyTransform(animate);
+      }
+
+      function cloneSvgSafely(svgEl) {
+        // Prefix internal SVG IDs so cloned markers never collide with inline page SVGs
+        const raw = svgEl.outerHTML
+          .replace(/\bid="([^"]+)"/g, 'id="lb-$1"')
+          .replace(/url\(#([^)]+)\)/g, 'url(#lb-$1)');
+        return raw;
+      }
+
+      function loadDiagram(index, rotateMode) {
+        currentIndex = (index + cards.length) % cards.length;
+        const card = cards[currentIndex];
+        const svgEl = card.querySelector("svg");
+        if (!svgEl) return;
+
+        const vb = (svgEl.getAttribute("viewBox") || "0 0 880 420").trim().split(/\s+/).map(Number);
+        vbW = vb[2] || 880;
+        vbH = vb[3] || 420;
+
+        const badge = card.dataset.diagramBadge || "";
+        const title = card.dataset.diagramTitle || card.querySelector("h4")?.textContent?.trim() || "";
+        lbCounter.textContent = `${currentIndex + 1} / ${cards.length}`;
+        lbTitle.textContent = badge ? `${badge} · ${title}` : title;
+
+        const captionEl = card.querySelector("figcaption");
+        lbCaption.innerHTML = captionEl ? captionEl.innerHTML : "";
+
+        lbCanvas.innerHTML = cloneSvgSafely(svgEl);
+
+        const isPortraitPhone = window.innerWidth <= 720 && window.innerHeight > window.innerWidth;
+        if (rotateMode === "1") {
+          rotated = true;
+        } else if (rotateMode === "0") {
+          rotated = false;
+        } else if (rotateMode === "auto") {
+          rotated = isPortraitPhone;
+        }
+
+        requestAnimationFrame(() => {
+          resetView(false);
+        });
+      }
+
+      function openLightbox(figId, rotateMode) {
+        const idx = cards.findIndex((c) => c.id === figId);
+        if (idx === -1) return;
+        isOpen = true;
+        document.body.classList.add("lightbox-open");
+        overlay.classList.add("is-open");
+        loadDiagram(idx, rotateMode);
+        const isPortraitPhone = window.innerWidth <= 720 && window.innerHeight > window.innerWidth;
+        if (rotateMode === "1" || (rotateMode === "auto" && isPortraitPhone)) {
+          showToast("已横屏铺满 · 双指缩放 / 单指拖动 / 双击放大");
+        } else {
+          showToast("双指或滚轮缩放 · 拖动平移 · 双击放大");
+        }
+      }
+
+      function closeLightbox() {
+        if (!isOpen) return;
+        isOpen = false;
+        overlay.classList.remove("is-open");
+        document.body.classList.remove("lightbox-open");
+      }
+
+      // Trigger binding (click & keyboard Enter/Space on stage/buttons)
+      document.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-open-diagram]");
+        if (!trigger) return;
+        e.preventDefault();
+        openLightbox(trigger.dataset.openDiagram, trigger.dataset.rotate || "auto");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!isOpen) {
+          const active = document.activeElement;
+          if (active && active.hasAttribute("data-open-diagram") && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            openLightbox(active.dataset.openDiagram, active.dataset.rotate || "auto");
+          }
+          return;
+        }
+        if (e.key === "Escape") closeLightbox();
+        else if (e.key === "ArrowLeft") loadDiagram(currentIndex - 1, rotated ? "1" : "0");
+        else if (e.key === "ArrowRight") loadDiagram(currentIndex + 1, rotated ? "1" : "0");
+        else if (e.key === "+" || e.key === "=") {
+          const vp = lbViewport.getBoundingClientRect();
+          zoomAround(scale * 1.3, vp.left + vp.width / 2, vp.top + vp.height / 2, true);
+        } else if (e.key === "-") {
+          const vp = lbViewport.getBoundingClientRect();
+          zoomAround(scale / 1.3, vp.left + vp.width / 2, vp.top + vp.height / 2, true);
+        } else if (e.key === "0") resetView(true);
+        else if (e.key.toLowerCase() === "r") {
+          rotated = !rotated;
+          resetView(true);
+        }
+      });
+
+      // Dock controls
+      lbClose.addEventListener("click", closeLightbox);
+      lbPrev.addEventListener("click", () => loadDiagram(currentIndex - 1, rotated ? "1" : "0"));
+      lbNext.addEventListener("click", () => loadDiagram(currentIndex + 1, rotated ? "1" : "0"));
+      lbZoomIn.addEventListener("click", () => {
+        const vp = lbViewport.getBoundingClientRect();
+        zoomAround(scale * 1.35, vp.left + vp.width / 2, vp.top + vp.height / 2, true);
+      });
+      lbZoomOut.addEventListener("click", () => {
+        const vp = lbViewport.getBoundingClientRect();
+        zoomAround(scale / 1.35, vp.left + vp.width / 2, vp.top + vp.height / 2, true);
+      });
+      lbReset.addEventListener("click", () => resetView(true));
+      lbRotate.addEventListener("click", () => {
+        rotated = !rotated;
+        resetView(true);
+        showToast(rotated ? "已切换横屏铺满" : "已切换正常竖屏");
+      });
+      lbCapBtn.addEventListener("click", () => {
+        const willShow = lbCaption.hidden;
+        lbCaption.hidden = !willShow;
+        lbCapBtn.classList.toggle("is-active", willShow);
+        lbCapBtn.setAttribute("aria-expanded", String(willShow));
+        requestAnimationFrame(() => resetView(false));
+      });
+
+      // Touch Gestures: Pinch-to-Zoom + Single-Finger Pan + Double-Tap Zoom
+      let touchMode = null;
+      let startDist = 0;
+      let startScale = 1;
+      let startMidX = 0;
+      let startMidY = 0;
+      let startTx = 0;
+      let startTy = 0;
+      let panStartX = 0;
+      let panStartY = 0;
+      let lastTapTime = 0;
+      let lastTapX = 0;
+      let lastTapY = 0;
+
+      function touchDist(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      lbViewport.addEventListener("touchstart", (e) => {
+        if (!isOpen) return;
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          touchMode = "pinch";
+          startDist = Math.max(10, touchDist(e.touches[0], e.touches[1]));
+          startScale = scale;
+          startMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          startMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          startTx = tx;
+          startTy = ty;
+        } else if (e.touches.length === 1) {
+          const t = e.touches[0];
+          const now = Date.now();
+          if (now - lastTapTime < 300 && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < 28) {
+            e.preventDefault();
+            lastTapTime = 0;
+            touchMode = null;
+            if (scale > 1.2) resetView(true);
+            else zoomAround(2.2, t.clientX, t.clientY, true);
+            return;
+          }
+          lastTapTime = now;
+          lastTapX = t.clientX;
+          lastTapY = t.clientY;
+          touchMode = "pan";
+          panStartX = t.clientX;
+          panStartY = t.clientY;
+          startTx = tx;
+          startTy = ty;
+        }
+      }, { passive: false });
+
+      lbViewport.addEventListener("touchmove", (e) => {
+        if (!isOpen) return;
+        if (touchMode === "pinch" && e.touches.length === 2) {
+          e.preventDefault();
+          const dist = touchDist(e.touches[0], e.touches[1]);
+          const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, startScale * (dist / startDist)));
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          const vp = lbViewport.getBoundingClientRect();
+          const cx = startMidX - (vp.left + vp.width / 2);
+          const cy = startMidY - (vp.top + vp.height / 2);
+          const ratio = nextScale / startScale;
+          scale = nextScale;
+          tx = cx - (cx - startTx) * ratio + (midX - startMidX);
+          ty = cy - (cy - startTy) * ratio + (midY - startMidY);
+          applyTransform(false);
+        } else if (touchMode === "pan" && e.touches.length === 1) {
+          e.preventDefault();
+          const t = e.touches[0];
+          tx = startTx + (t.clientX - panStartX);
+          ty = startTy + (t.clientY - panStartY);
+          applyTransform(false);
+        }
+      }, { passive: false });
+
+      lbViewport.addEventListener("touchend", (e) => {
+        if (e.touches.length === 0) {
+          touchMode = null;
+          if (scale <= 1.03) {
+            scale = 1;
+            tx = 0;
+            ty = 0;
+            applyTransform(true);
+          }
+        } else if (e.touches.length === 1) {
+          touchMode = "pan";
+          panStartX = e.touches[0].clientX;
+          panStartY = e.touches[0].clientY;
+          startTx = tx;
+          startTy = ty;
+        }
+      });
+
+      // Desktop Mouse Drag, Double-Click, and Wheel Zoom
+      let mouseDragging = false;
+      lbViewport.addEventListener("mousedown", (e) => {
+        if (!isOpen || e.button !== 0) return;
+        mouseDragging = true;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        startTx = tx;
+        startTy = ty;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!mouseDragging || !isOpen) return;
+        tx = startTx + (e.clientX - panStartX);
+        ty = startTy + (e.clientY - panStartY);
+        applyTransform(false);
+      });
+      window.addEventListener("mouseup", () => { mouseDragging = false; });
+
+      lbViewport.addEventListener("dblclick", (e) => {
+        if (!isOpen) return;
+        if (scale > 1.2) resetView(true);
+        else zoomAround(2.2, e.clientX, e.clientY, true);
+      });
+
+      lbViewport.addEventListener("wheel", (e) => {
+        if (!isOpen) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        zoomAround(scale * factor, e.clientX, e.clientY, false);
+      }, { passive: false });
+
+      // Handle physical device rotation / viewport resize smoothly
+      window.addEventListener("resize", () => {
+        if (!isOpen) return;
+        if (window.innerWidth > window.innerHeight && rotated) {
+          rotated = false;
+        }
+        resetView(false);
+      });
+    })();
+  </script>
+
 </body>
 </html>
