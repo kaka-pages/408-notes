@@ -4744,6 +4744,363 @@
       }
     }
 
+    /* ========== 手机端智能表格优化：卡片化阅读 + 原表格首列固定横滑 + 公式禁断行 ========== */
+    td code:not(.code-wrap-safe) {
+      white-space: nowrap;
+    }
+
+    td code.code-wrap-safe {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .table-block {
+      min-width: 0;
+    }
+
+    .table-mobile-bar {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .prose-panel,
+      .worked-example,
+      .callout {
+        padding: 15px 14px;
+      }
+
+      .table-mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 4px 0 7px;
+        padding: 0 2px;
+      }
+
+      .table-mobile-hint {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .table-mode-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--teal) 36%, var(--line));
+        background: var(--paper-2);
+        color: var(--teal);
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .table-mode-btn.is-scroll-mode {
+        color: var(--blue);
+        border-color: color-mix(in srgb, var(--blue) 36%, var(--line));
+        background: color-mix(in srgb, var(--blue-soft) 55%, var(--paper));
+      }
+
+      /* 模式 A：手机卡片视图（彻底消除公式竖排拉长 & 无需左右横滑） */
+      .table-wrap.is-mobile-cards {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .table-wrap.is-mobile-cards table,
+      .table-wrap.is-mobile-cards tbody {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+      }
+
+      .table-wrap.is-mobile-cards thead {
+        display: none;
+      }
+
+      .table-wrap.is-mobile-cards tbody tr {
+        display: block;
+        margin-bottom: 11px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+
+      .table-wrap.is-mobile-cards tbody tr:last-child {
+        margin-bottom: 0;
+      }
+
+      .table-wrap.is-mobile-cards tbody tr:hover {
+        background: var(--paper);
+      }
+
+      .table-wrap.is-mobile-cards tbody td {
+        display: block;
+        width: 100%;
+        padding: 9px 13px;
+        font-size: 13.6px;
+        line-height: 1.72;
+        border-bottom: 1px dashed color-mix(in srgb, var(--line) 82%, transparent);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .table-wrap.is-mobile-cards tbody td:last-child {
+        border-bottom: 0;
+      }
+
+      .table-wrap.is-mobile-cards tbody td:first-child {
+        padding: 10px 13px;
+        background: var(--paper-2);
+        border-bottom: 1px solid var(--line);
+        border-left: 4px solid var(--teal);
+        font-size: 14.2px;
+        font-weight: 700;
+        color: var(--ink);
+        overflow-x: visible;
+      }
+
+      .table-wrap.is-mobile-cards tbody td:first-child::before {
+        content: attr(data-label);
+        display: inline-block;
+        margin-right: 7px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        font-size: 10.5px;
+        font-weight: 800;
+        vertical-align: 1px;
+      }
+
+      .table-wrap.is-mobile-cards tbody td:not(:first-child)::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11.2px;
+        font-weight: 800;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+
+      .table-wrap.is-mobile-cards td code:not(.code-wrap-safe) {
+        white-space: nowrap;
+        font-size: 12.2px;
+      }
+
+      /* 模式 B：原表格横滑模式（保证舒适列宽 + 首列固定 + 公式不断行） */
+      .table-wrap.is-mobile-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .table-wrap.is-mobile-scroll table[data-cols="3"] {
+        min-width: 470px;
+      }
+
+      .table-wrap.is-mobile-scroll table[data-cols="4"] {
+        min-width: 580px;
+      }
+
+      .table-wrap.is-mobile-scroll table[data-cols="5"] {
+        min-width: 680px;
+      }
+
+      .table-wrap.is-mobile-scroll table[data-cols="6"],
+      .table-wrap.is-mobile-scroll table[data-cols="7"],
+      .table-wrap.is-mobile-scroll table[data-cols="8"],
+      .table-wrap.is-mobile-scroll table[data-cols="9"] {
+        min-width: 740px;
+      }
+
+      .table-wrap.is-mobile-scroll th {
+        white-space: nowrap;
+        font-size: 11.5px;
+        padding: 9px 10px;
+      }
+
+      .table-wrap.is-mobile-scroll td {
+        font-size: 12.5px;
+        line-height: 1.64;
+        padding: 9px 10px;
+      }
+
+      .table-wrap.is-mobile-scroll td code:not(.code-wrap-safe) {
+        white-space: nowrap;
+        font-size: 11.6px;
+      }
+
+      .table-wrap.is-mobile-scroll.has-sticky-col th:first-child,
+      .table-wrap.is-mobile-scroll.has-sticky-col td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        width: 1%;
+        max-width: 78px;
+        padding: 8px 6px;
+        font-size: 11.2px;
+        line-height: 1.42;
+        white-space: normal;
+        background: var(--paper-2);
+        box-shadow: 3px 0 8px -3px rgba(0, 0, 0, 0.14);
+      }
+
+      .table-wrap.is-mobile-scroll.has-sticky-col th:first-child {
+        z-index: 3;
+        font-size: 10.8px;
+        line-height: 1.35;
+        background: var(--surface);
+      }
+
+      .table-wrap.is-mobile-scroll.has-sticky-col td:first-child code {
+        white-space: normal;
+        word-break: break-word;
+        font-size: 10.6px;
+      }
+
+      .table-wrap.is-mobile-scroll.has-sticky-col th:first-child .sticky-inner,
+      .table-wrap.is-mobile-scroll.has-sticky-col td:first-child .sticky-inner {
+        display: block;
+        width: max-content;
+        max-width: 64px;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      .table-wrap.is-mobile-scroll.has-sticky-col .pipe-table th:first-child,
+      .table-wrap.is-mobile-scroll.has-sticky-col .pipe-table td:first-child {
+        max-width: 104px;
+      }
+
+      .table-wrap.is-mobile-scroll.has-sticky-col .pipe-table th:first-child .sticky-inner,
+      .table-wrap.is-mobile-scroll.has-sticky-col .pipe-table td:first-child .sticky-inner {
+        max-width: 90px;
+      }
+
+      [data-theme="dark"] .table-wrap.is-mobile-scroll.has-sticky-col th:first-child,
+      [data-theme="dark"] .table-wrap.is-mobile-scroll.has-sticky-col td:first-child {
+        box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    @media print {
+      .table-mobile-bar {
+        display: none !important;
+      }
+
+      .table-wrap.is-mobile-cards {
+        border: 1px solid var(--line);
+        background: var(--paper);
+      }
+
+      .table-wrap.is-mobile-cards thead {
+        display: table-header-group;
+      }
+
+      .table-wrap.is-mobile-cards table {
+        display: table;
+      }
+
+      .table-wrap.is-mobile-cards tbody {
+        display: table-row-group;
+      }
+
+      .table-wrap.is-mobile-cards tbody tr {
+        display: table-row;
+        border: 0;
+        border-radius: 0;
+        margin: 0;
+      }
+
+      .table-wrap.is-mobile-cards tbody td {
+        display: table-cell;
+        width: auto;
+        border-left: 0;
+      }
+
+      .table-wrap.is-mobile-cards tbody td::before {
+        display: none !important;
+      }
+    }
+
+    /* ========== 修复综合自测题 flex 挤压 Bug & 首列紧致包裹 ========== */
+    .sticky-inner {
+      display: inline;
+    }
+
+    .quiz-question {
+      display: block !important;
+      position: relative;
+      padding: 16px 19px 14px 54px;
+      font-size: 14.2px;
+      line-height: 1.8;
+    }
+
+    .quiz-question::before {
+      position: absolute;
+      left: 16px;
+      top: 17px;
+      margin-top: 0;
+    }
+
+    .quiz-question strong {
+      color: var(--ink);
+    }
+
+    .quiz-question code,
+    .answer-content code {
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    @media (max-width: 720px) {
+      .quiz-question {
+        padding: 14px 14px 12px 46px;
+        font-size: 13.8px;
+        line-height: 1.78;
+      }
+
+      .quiz-question::before {
+        left: 12px;
+        top: 15px;
+        width: 24px;
+        height: 24px;
+      }
+
+      .quiz-answer {
+        margin: 0 14px 14px 14px;
+      }
+
+      .quiz-answer summary {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .trap-wrong {
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+
+      .trap-right {
+        font-size: 13px;
+        line-height: 1.7;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -11833,6 +12190,116 @@ CPU 查询/中断占用率 = (每秒次数 × 单次时钟周期数) / CPU 主�
           rotated = false;
         }
         resetView(false);
+      });
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const wraps = [...document.querySelectorAll(".table-wrap")];
+      if (!wraps.length) return;
+
+      const MATRIX_FIRST_HEADERS = ["8 位典型真值", "轮次", "序号", "当前位与辅助位"];
+
+      wraps.forEach((wrap) => {
+        const table = wrap.querySelector("table");
+        if (!table) return;
+
+        const headRows = [...table.querySelectorAll("thead tr")];
+        const headerCells = headRows.length ? [...headRows[headRows.length - 1].querySelectorAll("th")] : [];
+        const headers = headerCells.map((th) => th.textContent.replace(/\s+/g, " ").trim());
+        const colCount = headers.length;
+        if (colCount < 2) return;
+
+        table.dataset.cols = String(colCount);
+
+        // Protect normal formulas from breaking vertically, only allow wrapping on ultra-long code strings
+        table.querySelectorAll("td code").forEach((codeEl) => {
+          const len = (codeEl.textContent || "").trim().length;
+          if (len > 36) {
+            codeEl.classList.add("code-wrap-safe");
+          }
+        });
+
+        const hasMergedCells = Boolean(table.querySelector("[rowspan], [colspan]"));
+        const isPipe = table.classList.contains("pipe-table");
+        const isMultiHeader = headRows.length > 1;
+        const firstHead = headers[0] || "";
+        const isMatrix =
+          isPipe ||
+          isMultiHeader ||
+          MATRIX_FIRST_HEADERS.some((prefix) => firstHead.startsWith(prefix)) ||
+          headers.some((h) => h.includes("屏蔽 A"));
+
+        const canUseCards = !hasMergedCells && !isMatrix && colCount >= 3;
+        const canSticky = !hasMergedCells;
+
+        if (canSticky) {
+          wrap.classList.add("has-sticky-col");
+          table.querySelectorAll("tr").forEach((tr) => {
+            const firstCell = tr.firstElementChild;
+            if (!firstCell || firstCell.querySelector(".sticky-inner")) return;
+            const inner = document.createElement("span");
+            inner.className = "sticky-inner";
+            while (firstCell.firstChild) {
+              inner.appendChild(firstCell.firstChild);
+            }
+            firstCell.appendChild(inner);
+          });
+        }
+
+        // Inject data-label on each body cell for card mode
+        if (!hasMergedCells) {
+          table.querySelectorAll("tbody tr").forEach((tr) => {
+            const cells = [...tr.querySelectorAll("td")];
+            cells.forEach((td, idx) => {
+              if (headers[idx]) {
+                td.setAttribute("data-label", headers[idx]);
+              }
+            });
+          });
+        }
+
+        // Build clean mobile-only control/hint bar right above .table-wrap
+        const bar = document.createElement("div");
+        bar.className = "table-mobile-bar";
+
+        const hint = document.createElement("span");
+        hint.className = "table-mobile-hint";
+        bar.appendChild(hint);
+
+        if (canUseCards) {
+          wrap.classList.add("is-mobile-cards");
+          hint.textContent = "📱 卡片视图（公式完整不断行）";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "table-mode-btn";
+          btn.textContent = "切换表格横滑 ⇄";
+          btn.addEventListener("click", () => {
+            const toScroll = wrap.classList.contains("is-mobile-cards");
+            wrap.classList.toggle("is-mobile-cards", !toScroll);
+            wrap.classList.toggle("is-mobile-scroll", toScroll);
+            btn.classList.toggle("is-scroll-mode", toScroll);
+            if (toScroll) {
+              hint.textContent = canSticky ? "⇄ 左右滑动对比（首列固定）" : "⇄ 左右滑动对比表格";
+              btn.textContent = "切换卡片视图 📱";
+            } else {
+              hint.textContent = "📱 卡片视图（公式完整不断行）";
+              btn.textContent = "切换表格横滑 ⇄";
+            }
+          });
+          bar.appendChild(btn);
+        } else {
+          wrap.classList.add("is-mobile-scroll");
+          hint.textContent = canSticky ? "⇄ 左右滑动查看完整表格（首列固定）" : "⇄ 左右滑动查看完整表格";
+        }
+
+        const block = document.createElement("div");
+        block.className = "table-block";
+        wrap.parentNode.insertBefore(block, wrap);
+        block.appendChild(bar);
+        block.appendChild(wrap);
       });
     })();
   </script>
